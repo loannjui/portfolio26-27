@@ -38,6 +38,7 @@ defineProps({
           :alt="block.alt"
           sizes="(min-width: 1440px) 33vw, (min-width: 768px) 50vw, 100vw"
           loading="eager"
+          fetchpriority="high"
         />
       </div>
     </template>

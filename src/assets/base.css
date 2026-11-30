@@ -64,6 +64,7 @@
     url("fonts/KMRMelangeGrotesk-Book.woff2") format("woff2"),
     url("fonts/KMRMelangeGrotesk-Book.woff") format("woff");
   font-weight: 400;
+  font-display: swap;
 }
 
 @font-face {
@@ -72,6 +73,7 @@
     url("fonts/KMRMelangeGrotesk-SemiBold.woff2") format("woff2"),
     url("fonts/KMRMelangeGrotesk-SemiBold.woff") format("woff");
   font-weight: 700;
+  font-display: swap;
 }
 
 *,

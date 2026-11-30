@@ -100,6 +100,7 @@ const rows = computed(() =>
             :alt="title"
             sizes="100vw"
             loading="eager"
+            fetchpriority="high"
           />
         </button>
       </div>

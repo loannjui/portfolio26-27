@@ -31,6 +31,10 @@ const props = defineProps({
     type: String,
     default: "lazy",
   },
+  fetchpriority: {
+    type: String,
+    default: undefined,
+  },
 });
 
 const options = computed(() => ({ width: props.width, ratio: props.ratio }));
@@ -43,13 +47,14 @@ const size = computed(() => imageSize(props.source, props.ratio));
 <template>
   <img
     v-if="src"
+    :loading="loading"
+    :fetchpriority="fetchpriority"
     :src="src"
     :srcset="srcset"
     :sizes="srcset ? sizes : undefined"
     :alt="alt"
     :width="size.width"
     :height="size.height"
-    :loading="loading"
     decoding="async"
   />
 </template>
