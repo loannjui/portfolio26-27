@@ -114,6 +114,7 @@ const previewHandlers = (row) => ({
           :alt="preview.imageAlt ?? ''"
           :width="600"
           sizes="300px"
+          loading="eager"
           :style="{ left: `${pointer.x}px`, top: `${pointer.y}px` }"
         />
       </Transition>
