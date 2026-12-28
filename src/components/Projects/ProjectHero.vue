@@ -4,6 +4,9 @@ import Button from "../General/Button.vue";
 import Tab from "../General/Tab.vue";
 import SanityImage from "../General/SanityImage.vue";
 import ImageLightbox from "../General/ImageLightbox.vue";
+import { useI18n } from "../../i18n/index.js";
+
+const { t, localePath } = useI18n();
 
 const props = defineProps({
   title: {
@@ -44,10 +47,15 @@ function zoom(event) {
   zoomed.value = true;
 }
 
-const columns = [
-  { _key: "skills", name: "Skills" },
-  { _key: "category", name: "Category" },
-];
+const columns = computed(() => [
+  { _key: "skills", name: t("projects.skills") },
+  { _key: "category", name: t("projects.category") },
+]);
+
+// Categories are fixed values in the Studio, translated here
+const category = computed(() =>
+  props.category ? t(`category.${props.category}`) : "",
+);
 
 // The skills go down the first column, the category sits on the first row of the second one.
 const rows = computed(() =>
@@ -55,7 +63,7 @@ const rows = computed(() =>
     _key: `row-${index}`,
     cells: [
       { _key: "skill", value: skill },
-      { _key: "category", value: index === 0 ? props.category : "" },
+      { _key: "category", value: index === 0 ? category.value : "" },
     ],
   })),
 );
@@ -63,7 +71,12 @@ const rows = computed(() =>
 
 <template>
   <section id="project" class="hero container flex-column gap-md">
-    <RouterLink v-animate to="/projects" class="back-button">
+    <RouterLink
+      v-animate
+      :to="localePath('/projects')"
+      class="back-button"
+      :aria-label="t('projects.back')"
+    >
       <Button tag="span" variant="filled-round">
         <span class="icon-arrow_back" aria-hidden="true"></span
       ></Button>
@@ -87,7 +100,7 @@ const rows = computed(() =>
           target="_blank"
           rel="noopener noreferrer"
         >
-          {{ externalUrlLabel || "Visit website" }}
+          {{ externalUrlLabel || t("projects.visitWebsite") }}
           <span class="icon-arrow small" aria-hidden="true"></span>
         </Button>
       </div>

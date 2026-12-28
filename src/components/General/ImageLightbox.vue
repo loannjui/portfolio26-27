@@ -2,6 +2,9 @@
 import { computed, nextTick, ref, watch } from "vue";
 import Button from "./Button.vue";
 import { imageSize, imageUrl } from "../../services/image.js";
+import { useI18n } from "../../i18n/index.js";
+
+const { t } = useI18n();
 
 const props = defineProps({
   source: {
@@ -79,7 +82,7 @@ function onClose() {
       <Button
         class="lightbox-close"
         variant="filled-round"
-        aria-label="Close"
+        :aria-label="t('lightbox.close')"
         @click.stop="requestClose"
       >
         <span class="icon-close" aria-hidden="true"></span>

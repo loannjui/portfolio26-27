@@ -2,6 +2,9 @@
 import { ref } from "vue";
 import Button from "./Button.vue";
 import SanityImage from "./SanityImage.vue";
+import { useI18n } from "../../i18n/index.js";
+
+const { t } = useI18n();
 
 defineProps({
   title: {
@@ -79,7 +82,7 @@ function follow(event) {
       aria-hidden="true"
       :style="{ '--x': `${x}px`, '--y': `${y}px` }"
     >
-      View
+      {{ t("projects.view") }}
     </Button>
   </RouterLink>
 </template>

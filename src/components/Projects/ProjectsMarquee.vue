@@ -1,6 +1,9 @@
 <script setup>
 import { computed, onUnmounted, ref } from "vue";
 import ProjectThumbnail from "../General/ProjectThumbnail.vue";
+import { useI18n } from "../../i18n/index.js";
+
+const { localePath } = useI18n();
 
 const RAMP_MS = 700;
 const DRAG_THRESHOLD = 6;
@@ -210,7 +213,7 @@ onUnmounted(() => {
       >
         <ProjectThumbnail
           :title="project.title"
-          :to="`/projects/${project.slug}`"
+          :to="localePath(`/projects/${project.slug}`)"
           :source="project.cover"
           sizes="min(32rem, 80vw)"
           :alt="project.title"

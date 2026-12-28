@@ -1,9 +1,10 @@
-import { onScopeDispose, ref } from "vue";
+import { computed, onScopeDispose, ref, toValue, watch } from "vue";
 import { sanity } from "@/services/sanity.js";
 import { cachedFetch } from "@/services/sanityCache.js";
+import { lang, t } from "@/i18n/index.js";
 
-// Shown in place of a section whose query failed
-export const CONTENT_ERROR = "The content could not be loaded.";
+// Shown in place of a section whose query failed, in the current language
+export const CONTENT_ERROR = computed(() => t("content.error", lang.value));
 
 /**
  * Runs a GROQ query and exposes its result reactively.
@@ -12,8 +13,11 @@ export const CONTENT_ERROR = "The content could not be loaded.";
  * as a document changes: edits made in the Studio show up without reloading
  * the page. In production, no listener is set up.
  *
+ * The current language is passed as $lang, and the query runs again when the
+ * visitor switches language.
+ *
  * @param {string} query - GROQ query
- * @param {Object} [params={}] - Query parameters
+ * @param {Object|Function} [params={}] - Query parameters, or a getter for reactive ones
  * @returns {Object} { data, error, loading, refresh }
  */
 export function useSanityQuery(query, params = {}) {
@@ -25,7 +29,11 @@ export function useSanityQuery(query, params = {}) {
     loading.value = true;
 
     try {
-      data.value = await cachedFetch(query, params, { force });
+      data.value = await cachedFetch(
+        query,
+        { ...toValue(params), lang: lang.value },
+        { force },
+      );
       error.value = null;
     } catch (err) {
       error.value = err;
@@ -35,6 +43,8 @@ export function useSanityQuery(query, params = {}) {
   }
 
   refresh();
+
+  watch([lang, () => JSON.stringify(toValue(params))], () => refresh());
 
   if (import.meta.env.DEV) {
     // '*' listens to the whole dataset: in dev we favour simplicity.

@@ -3,6 +3,9 @@ import { reactive, ref } from "vue";
 import Button from "../General/Button.vue";
 import Tab from "../General/Tab.vue";
 import { useBlocks } from "../../composables/useBlocks.js";
+import { useI18n } from "../../i18n/index.js";
+
+const { t } = useI18n();
 
 const props = defineProps({
   title: {
@@ -74,36 +77,36 @@ async function onSubmit() {
     <div class="col-xs-12 col-xl-6">
       <form class="grid gap-md" @submit.prevent="onSubmit">
         <label v-animate class="col-xs-6 container flex-column">
-          <span>Name</span>
+          <span>{{ t("contact.name") }}</span>
           <input
             v-model.trim="form.name"
             type="text"
             name="name"
-            placeholder="Your name"
+            :placeholder="t('contact.namePlaceholder')"
             autocomplete="name"
             required
           />
         </label>
 
         <label v-animate class="col-xs-6 container flex-column">
-          <span>Email</span>
+          <span>{{ t("contact.email") }}</span>
           <input
             v-model.trim="form.email"
             type="email"
             name="email"
-            placeholder="Your email"
+            :placeholder="t('contact.emailPlaceholder')"
             autocomplete="email"
             required
           />
         </label>
 
         <label v-animate class="col-xs-12 container flex-column">
-          <span>Your message</span>
+          <span>{{ t("contact.message") }}</span>
           <textarea
             v-model.trim="form.message"
             name="message"
             rows="5"
-            placeholder="Your message"
+            :placeholder="t('contact.messagePlaceholder')"
             required
           />
         </label>
@@ -119,7 +122,7 @@ async function onSubmit() {
 
         <div v-animate class="col-xs-12">
           <Button variant="contact" :disabled="sending">
-            {{ sending ? "Sending…" : "Submit" }}
+            {{ sending ? t("contact.sending") : t("contact.submit") }}
           </Button>
         </div>
 
@@ -129,7 +132,7 @@ async function onSubmit() {
           class="col-xs-12 details form-status"
           role="status"
         >
-          Thank you for your email, I'll answer it shortly.
+          {{ t("contact.sent") }}
         </p>
         <p
           v-else-if="status === 'error'"
@@ -137,7 +140,7 @@ async function onSubmit() {
           class="col-xs-12 details form-status"
           role="alert"
         >
-          The delivery failed. Try it again or write me something directly.
+          {{ t("contact.error") }}
         </p>
       </form>
     </div>

@@ -10,12 +10,15 @@ import ProjectSection from "../components/Projects/ProjectSection.vue";
 import ProjectHero from "../components/Projects/ProjectHero.vue";
 import Button from "../components/General/Button.vue";
 import { setPageTitle } from "../router/index.js";
+import { useI18n } from "../i18n/index.js";
+
+const { t, localePath } = useI18n();
 
 const route = useRoute();
 
-const { data: project, error } = useSanityQuery(projectQuery, {
+const { data: project, error } = useSanityQuery(projectQuery, () => ({
   slug: route.params.slug,
-});
+}));
 
 watch(project, (value) => setPageTitle(value?.title), { immediate: true });
 </script>
@@ -45,11 +48,11 @@ watch(project, (value) => setPageTitle(value?.title), { immediate: true });
     />
 
     <section class="container pad-section">
-      <RouterLink v-animate to="/projects" class="back-link container flex-middle gap-md">
+      <RouterLink v-animate :to="localePath('/projects')" class="back-link container flex-middle gap-md">
         <Button tag="span" variant="stroke-round" aria-hidden="true">
           <span class="icon-arrow_back"></span>
         </Button>
-        <h4>Back to projects</h4>
+        <h4>{{ t("projects.back") }}</h4>
       </RouterLink>
     </section>
   </template>

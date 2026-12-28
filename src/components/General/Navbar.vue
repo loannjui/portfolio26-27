@@ -2,18 +2,19 @@
 import { computed, ref, watch, onMounted, onUnmounted } from "vue";
 import { useRoute } from "vue-router";
 import Button from "./Button.vue";
-import { sanity } from "../../services/sanity.js";
 import { useJsonStorage } from "../../composables/useJsonStorage.js";
-import { IMAGE } from "../../services/queries.js";
+import { navQuery } from "../../services/queries.js";
+import { useSanityQuery } from "../../composables/useSanityQuery.js";
+import { localePath, storeLang, useI18n } from "../../i18n/index.js";
 import { imageUrl } from "../../services/image.js";
 import SanityImage from "./SanityImage.vue";
 
 // The logo never renders wider than the navbar slot
 const LOGO_WIDTH = 240;
 
-const nav = ref(null);
+const { data: nav } = useSanityQuery(navQuery);
 const navEl = ref(null);
-const error = ref(null);
+const { t, otherLanguages } = useI18n();
 const menuOpen = ref(false);
 const scrolled = ref(false);
 const hoverSuppressed = ref(false);
@@ -51,7 +52,19 @@ const route = useRoute();
 
 // NAV functions
 function linkTo(slug) {
-  return slug.startsWith("/") ? slug : `/${slug}`;
+  return localePath(slug);
+}
+
+// Same page in the other language
+const otherLanguage = computed(() => otherLanguages.value[0]);
+const switchLanguageTo = computed(() => ({
+  path: localePath(route.path, otherLanguage.value),
+  query: route.query,
+  hash: route.hash,
+}));
+
+function onSwitchLanguage() {
+  storeLang(otherLanguage.value);
 }
 
 // Desktop pointers open the menu on hover; touch and mobile keep the click
@@ -112,7 +125,7 @@ onUnmounted(() => {
   document.removeEventListener("pointerdown", onPointerDown);
 });
 
-onMounted(async () => {
+onMounted(() => {
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
   window.addEventListener("keydown", onKeydown);
@@ -125,31 +138,12 @@ onMounted(async () => {
     },
   );
 
-  const query = `
-    *[_type == "nav"][0]{
-      "logo": logo->image${IMAGE},
-      "logoAlt": logo->alt,
-      "logoDark": logoDark->image${IMAGE},
-      "logoDarkAlt": logoDark->alt,
-      items[defined(page->slug.current)]{
-        _key,
-        "label": coalesce(label, page->title),
-        "slug": page->slug.current
-      }
-    }
-  `;
-
-  try {
-    nav.value = await sanity.fetch(query);
-  } catch (err) {
-    error.value = err;
-  }
 });
 </script>
 
 <template>
   <nav ref="navEl" :data-scrolled="scrolled" v-animate:fade>
-    <RouterLink to="/" class="logo">
+    <RouterLink :to="linkTo('/')" class="logo">
       <SanityImage
         :source="logo.source"
         :alt="logo.alt"
@@ -168,12 +162,22 @@ onMounted(async () => {
           </RouterLink>
         </li>
       </ul>
+      <RouterLink
+        :to="switchLanguageTo"
+        class="lang-switch nav-link all-caps"
+        :hreflang="otherLanguage"
+        :lang="otherLanguage"
+        :aria-label="t('nav.switchLanguage')"
+        @click="onSwitchLanguage"
+      >
+        {{ otherLanguage }}
+      </RouterLink>
       <Button variant="filled" :swapped="theme === 'dark'" @click="toggleTheme">
-        Dark
+        {{ t("nav.dark") }}
         <span class="icon-moon" aria-hidden="true"></span>
 
         <template #alt
-          >Light
+          >{{ t("nav.light") }}
           <span class="icon-sun" aria-hidden="true"></span>
         </template>
       </Button>
@@ -190,10 +194,10 @@ onMounted(async () => {
       @mouseenter="onMenuEnter"
       @mouseleave="onMenuLeave"
     >
-      Menu
+      {{ t("nav.menu") }}
       <span class="icon-burger" aria-hidden="true"></span>
       <template #alt
-        >Close
+        >{{ t("nav.close") }}
         <span class="icon-close" aria-hidden="true"></span>
       </template>
     </Button>
@@ -211,16 +215,28 @@ onMounted(async () => {
         </RouterLink>
       </li>
       <li>
+        <RouterLink
+          :to="switchLanguageTo"
+          class="nav-link"
+          :hreflang="otherLanguage"
+          :lang="otherLanguage"
+          @click="onSwitchLanguage"
+        >
+          {{ t("nav.switchLanguage") }}
+          <span class="nav-arrow icon-arrow" aria-hidden="true"></span>
+        </RouterLink>
+      </li>
+      <li>
         <Button
           variant="stroke-inverted"
           :swapped="theme === 'dark'"
           @click="toggleTheme"
         >
-          Dark
+          {{ t("nav.dark") }}
           <span class="icon-moon" aria-hidden="true"></span>
 
           <template #alt
-            >Light
+            >{{ t("nav.light") }}
             <span class="icon-sun" aria-hidden="true"></span>
           </template>
         </Button>
@@ -293,6 +309,12 @@ nav ul li a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+
+.lang-switch {
+  min-height: 2.75rem;
+  color: inherit;
+  text-decoration: none;
 }
 
 .nav-link {

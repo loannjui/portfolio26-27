@@ -6,6 +6,9 @@ import {
 import { notFoundQuery } from "../services/queries.js";
 import AboutHero from "../components/About/AboutHero.vue";
 import Button from "../components/General/Button.vue";
+import { useI18n } from "../i18n/index.js";
+
+const { t, localePath } = useI18n();
 
 const { data: hero, error } = useSanityQuery(notFoundQuery);
 </script>
@@ -19,9 +22,9 @@ const { data: hero, error } = useSanityQuery(notFoundQuery);
     :subtitle="hero.subtitle"
     :content="hero.content"
   >
-    <RouterLink v-animate to="/" class="home-link">
+    <RouterLink v-animate :to="localePath('/')" class="home-link">
       <Button tag="span" variant="stroke">
-        Back to home
+        {{ t("notFound.backHome") }}
         <span class="icon-arrow small" aria-hidden="true"></span>
       </Button>
     </RouterLink>

@@ -1,4 +1,18 @@
 // GROQ queries & reusable fragments
+//
+// Translated fields are stored in Sanity as one row per language:
+//   title: [{ language: "en", value: "…" }, { language: "fr", value: "…" }]
+// Every query takes a $lang parameter (added by useSanityQuery) and returns
+// plain strings, in that language or in English when there is no translation.
+
+import { DEFAULT_LANGUAGE } from "@/i18n/index.js";
+
+/** Value of a translated field in $lang, falls back to the default language. */
+export const t = (field) =>
+  `coalesce(${field}[language == $lang][0].value, ${field}[language == "${DEFAULT_LANGUAGE}"][0].value)`;
+
+/** Value of a translated field in the default language, to filter on it. */
+const base = (field) => `${field}[language == "${DEFAULT_LANGUAGE}"][0].value`;
 
 // Everything the image URL builder needs: the asset id to address the file,
 // and the hotspot and crop the editor set in the Studio. Dimensions come
@@ -17,23 +31,31 @@ export const SECTION_CONTENT = `
     content[]{
       _key,
       _type,
-      _type == "textBlock" => { title, content },
+      _type == "textBlock" => {
+        "title": ${t("title")},
+        "content": ${t("content")}
+      },
       _type == "reference" => {
         "image": @->image${IMAGE},
-        "alt": @->alt,
-        "caption": @->caption
+        "alt": ${t("@->alt")},
+        "caption": ${t("@->caption")}
       },
-      _type == "embed" => { url, title, aspectRatio, caption },
-      _type == "button" => { label, url },
+      _type == "embed" => {
+        url,
+        aspectRatio,
+        "title": ${t("title")},
+        "caption": ${t("caption")}
+      },
+      _type == "button" => { "label": ${t("label")}, url },
       _type == "table" => {
-        columns[]{ _key, name },
+        columns[]{ _key, "name": ${t("name")} },
         rows[]{
           _key,
           cells[]{
             _key,
-            value,
+            "value": ${t("value")},
             "image": image->image${IMAGE},
-            "imageAlt": image->alt,
+            "imageAlt": ${t("image->alt")},
             link{
               "type": reference->_type,
               "slug": reference->slug.current,
@@ -48,7 +70,7 @@ export const SECTION_CONTENT = `
 // Fields used by project thumbnails
 export const PROJECT_CARD = `
   _id,
-  title,
+  "title": ${t("title")},
   "slug": slug.current,
   "cover": coverImage${IMAGE},
   date,
@@ -59,8 +81,8 @@ export const SECTIONS = `
   sections[]{
     _key,
     _type,
-    title,
-    subtitle,
+    "title": ${t("title")},
+    "subtitle": ${t("subtitle")},
 ${SECTION_CONTENT},
     _type == "projectsSection" => {
       projects[]->{${PROJECT_CARD}
@@ -71,7 +93,7 @@ ${SECTION_CONTENT},
 // Home page with its sections
 export const homeQuery = `
 *[_type == "page" && slug.current == "/"][0]{
-  title,${SECTIONS}
+  "title": ${t("title")},${SECTIONS}
 }`;
 
 const pageSectionQuery = (slug, filter = "") => `
@@ -79,20 +101,20 @@ const pageSectionQuery = (slug, filter = "") => `
   .sections[_type == "section"${filter}][0]{
     _key,
     _type,
-    title,
-    subtitle,
+    "title": ${t("title")},
+    "subtitle": ${t("subtitle")},
 ${SECTION_CONTENT}
   }`;
 
 // About block shown on the home page
-export const aboutHomeQuery = pageSectionQuery("about", ` && subtitle == "home"`);
+export const aboutHomeQuery = pageSectionQuery("about", ` && ${base("subtitle")} == "home"`);
 
 // About hero shown on the about page
-export const aboutHeroQuery = pageSectionQuery("about", ` && subtitle == "about_page"`);
+export const aboutHeroQuery = pageSectionQuery("about", ` && ${base("subtitle")} == "about_page"`);
 
-export const whatICanDoQuery = pageSectionQuery("about", ` && title == "What I can do"`);
+export const whatICanDoQuery = pageSectionQuery("about", ` && ${base("title")} == "What I can do"`);
 
-export const aboutProjectQuery = pageSectionQuery("about", ` && title == "This project"`);
+export const aboutProjectQuery = pageSectionQuery("about", ` && ${base("title")} == "This project"`);
 
 // Contact page
 export const contactQuery = pageSectionQuery("contact");
@@ -112,22 +134,36 @@ export const allProjectsQuery = `
 export const mediaByTitleQuery = `
 *[_type == "media" && title == $title][0]{
   "image": image${IMAGE},
-  alt
+  "alt": ${t("alt")}
 }`;
 
 // Single project with its sections, looked up by slug.
 // A project only ever holds plain sections, never a projectsSection.
 export const projectQuery = `
 *[_type == "project" && slug.current == $slug][0]{${PROJECT_CARD},
-  "excerpt": coalesce(excerpt, ""),
+  "excerpt": coalesce(${t("excerpt")}, ""),
   "externalUrl": coalesce(externalUrl, ""),
-  "externalUrlLabel": coalesce(externalUrlLabel, ""),
+  "externalUrlLabel": coalesce(${t("externalUrlLabel")}, ""),
   "skills": coalesce(skills, []),
   "category": coalesce(category, ""),
   sections[]{
     _key,
-    title,
-    subtitle,
+    "title": ${t("title")},
+    "subtitle": ${t("subtitle")},
 ${SECTION_CONTENT}
+  }
+}`;
+
+// Navigation, with the logos
+export const navQuery = `
+*[_type == "nav"][0]{
+  "logo": logo->image${IMAGE},
+  "logoAlt": ${t("logo->alt")},
+  "logoDark": logoDark->image${IMAGE},
+  "logoDarkAlt": ${t("logoDark->alt")},
+  items[defined(page->slug.current)]{
+    _key,
+    "label": coalesce(${t("label")}, ${t("page->title")}),
+    "slug": page->slug.current
   }
 }`;

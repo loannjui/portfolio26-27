@@ -1,5 +1,7 @@
 // Turns a table cell link from Sanity into a route or an external href
 
+import { localePath } from "@/i18n/index.js";
+
 export function resolveLink(link) {
   if (!link) return null;
 
@@ -7,7 +9,7 @@ export function resolveLink(link) {
     const path = link.slug.startsWith("/") ? link.slug : `/${link.slug}`;
 
     return {
-      to: link.type === "project" ? `/projects${path}` : path,
+      to: localePath(link.type === "project" ? `/projects${path}` : path),
       newTab: link.newTab,
     };
   }

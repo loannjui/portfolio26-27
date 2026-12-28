@@ -1,11 +1,14 @@
 <script setup>
 import Button from "../General/Button.vue";
 import ProjectThumbnail from "../General/ProjectThumbnail.vue";
+import { useI18n } from "../../i18n/index.js";
+
+const { t, localePath } = useI18n();
 
 defineProps({
   title: {
     type: String,
-    default: "Recent work",
+    default: "",
   },
   projects: {
     type: Array,
@@ -18,10 +21,10 @@ defineProps({
   <section id="projectsPreview" class="container flex-column gap-md pad-section">
     <div v-animate class="container flex-middle flex-between">
       <h4 class="container gap-sm flex-middle">
-        {{ title }}
+        {{ title || t("projects.recentWork") }}
         <span class="nav-arrow icon-arrow_down small" aria-hidden="true"></span>
       </h4>
-      <Button variant="stroke" href="projects">View all</Button>
+      <Button variant="stroke" :href="localePath('/projects')">{{ t("projects.viewAll") }}</Button>
     </div>
 
     <div class="grid gap-xl">
@@ -33,7 +36,7 @@ defineProps({
       >
         <ProjectThumbnail
           :title="project.title"
-          :to="`/projects/${project.slug}`"
+          :to="localePath(`/projects/${project.slug}`)"
           :source="project.cover"
           :alt="project.title"
           :date="project.date"
