@@ -311,7 +311,7 @@ nav ul {
   display: flex;
   padding: 0;
   list-style: none;
-  gap: 3rem;
+  gap: 2.5rem;
 }
 
 nav ul li a {
@@ -324,7 +324,7 @@ nav ul li a {
 .toggles {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 1rem;
 }
 
 .nav-link {

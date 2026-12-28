@@ -19,7 +19,7 @@ const { texts, images, buttons } = useBlocks(() => props.content);
 </script>
 
 <template>
-  <div class="grid gap-xl pad-drk">
+  <div class="grid gap-xl pad-drk pad-section space-section">
     <div class="col-xl-6 col-xs-12">
       <section v-animate class="drk-panel grid gap-xl">
         <div class="col-xs-12 col-xl-12 container flex-column gap-md">
