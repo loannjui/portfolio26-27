@@ -14,7 +14,7 @@ const LOGO_WIDTH = 240;
 
 const { data: nav } = useSanityQuery(navQuery);
 const navEl = ref(null);
-const { t, otherLanguages } = useI18n();
+const { t, lang, otherLanguages } = useI18n();
 const menuOpen = ref(false);
 const scrolled = ref(false);
 const hoverSuppressed = ref(false);
@@ -63,8 +63,9 @@ const switchLanguageTo = computed(() => ({
   hash: route.hash,
 }));
 
-function onSwitchLanguage() {
+function onSwitchLanguage(event, navigate) {
   storeLang(otherLanguage.value);
+  navigate(event);
 }
 
 // Desktop pointers open the menu on hover; touch and mobile keep the click
@@ -162,25 +163,30 @@ onMounted(() => {
           </RouterLink>
         </li>
       </ul>
-      <RouterLink
-        :to="switchLanguageTo"
-        class="lang-switch nav-link all-caps"
-        :hreflang="otherLanguage"
-        :lang="otherLanguage"
-        :aria-label="t('nav.switchLanguage')"
-        @click="onSwitchLanguage"
-      >
-        {{ otherLanguage }}
-      </RouterLink>
-      <Button variant="filled" :swapped="theme === 'dark'" @click="toggleTheme">
-        {{ t("nav.dark") }}
-        <span class="icon-moon" aria-hidden="true"></span>
+      <div class="toggles">
+        <RouterLink v-slot="{ href, navigate }" :to="switchLanguageTo" custom>
+          <Button
+            variant="filled"
+            :href="href"
+            :swapped="lang === 'fr'"
+            :hreflang="otherLanguage"
+            :aria-label="t('nav.switchLanguage')"
+            @click="onSwitchLanguage($event, navigate)"
+          >
+            FR
+            <template #alt>EN</template>
+          </Button>
+        </RouterLink>
+        <Button variant="filled" :swapped="theme === 'dark'" @click="toggleTheme">
+          {{ t("nav.dark") }}
+          <span class="icon-moon" aria-hidden="true"></span>
 
-        <template #alt
-          >{{ t("nav.light") }}
-          <span class="icon-sun" aria-hidden="true"></span>
-        </template>
-      </Button>
+          <template #alt
+            >{{ t("nav.light") }}
+            <span class="icon-sun" aria-hidden="true"></span>
+          </template>
+        </Button>
+      </div>
     </div>
 
     <Button
@@ -214,19 +220,20 @@ onMounted(() => {
           <span class="nav-arrow icon-arrow" aria-hidden="true"></span>
         </RouterLink>
       </li>
-      <li>
-        <RouterLink
-          :to="switchLanguageTo"
-          class="nav-link"
-          :hreflang="otherLanguage"
-          :lang="otherLanguage"
-          @click="onSwitchLanguage"
-        >
-          {{ t("nav.switchLanguage") }}
-          <span class="nav-arrow icon-arrow" aria-hidden="true"></span>
+      <li class="toggles">
+        <RouterLink v-slot="{ href, navigate }" :to="switchLanguageTo" custom>
+          <Button
+            variant="stroke-inverted"
+            :href="href"
+            :swapped="lang === 'fr'"
+            :hreflang="otherLanguage"
+            :aria-label="t('nav.switchLanguage')"
+            @click="onSwitchLanguage($event, navigate)"
+          >
+            FR
+            <template #alt>EN</template>
+          </Button>
         </RouterLink>
-      </li>
-      <li>
         <Button
           variant="stroke-inverted"
           :swapped="theme === 'dark'"
@@ -311,10 +318,10 @@ nav ul li a {
   justify-content: center;
 }
 
-.lang-switch {
-  min-height: 2.75rem;
-  color: inherit;
-  text-decoration: none;
+.toggles {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .nav-link {
