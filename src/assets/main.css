@@ -74,6 +74,8 @@ main.container {
 .reveal {
   display: block;
   overflow: hidden;
+  padding-top: 0.2em;
+  margin-top: -0.2em;
 }
 
 .reveal > * {
@@ -209,6 +211,8 @@ h2 {
 .hero-title {
   font-size: 15cqw;
   overflow: hidden;
+  padding-top: 0.2em;
+  margin-top: -0.2em;
   line-height: 0.9;
   text-shadow: 0 0 2rem rgba(39, 37, 37, 0);
   transition: text-shadow var(--transi-fast) var(--bezier-o);
@@ -224,7 +228,7 @@ h2 {
   @media (min-width: 1440px) {
     font-size: 15.28cqw;
     line-height: 0.9;
-    margin: 0 -0.5rem;
+    margin-inline: -0.5rem;
   }
 
   @media (min-width: 1920px) {
