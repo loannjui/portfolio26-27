@@ -75,3 +75,7 @@ export function cachedFetch(query, params = {}, { ttl = DEFAULT_TTL, force = fal
 
   return request
 }
+
+export function pendingFetches() {
+  return Promise.allSettled([...inFlight.values()])
+}

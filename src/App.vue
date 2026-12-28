@@ -2,6 +2,7 @@
 import { nextTick, ref } from "vue";
 import { useRouter } from "vue-router";
 import Navbar from "./components/General/Navbar.vue";
+import { pendingFetches } from "./services/sanityCache.js";
 
 // Safety net
 const FADE_TIMEOUT = 1000;
@@ -9,6 +10,8 @@ const FADE_TIMEOUT = 1000;
 const router = useRouter();
 const mainEl = ref(null);
 const leaving = ref(false);
+const switchingLang = ref(false);
+let navigationId = 0;
 
 function fadeOut() {
   return new Promise((resolve) => {
@@ -33,18 +36,32 @@ function fadeOut() {
 router.beforeEach(async (to, from) => {
   if (!from.name || to.path === from.path) return;
 
+  navigationId++;
+  switchingLang.value = (to.params.lang || "") !== (from.params.lang || "");
   leaving.value = true;
   await nextTick();
   await fadeOut();
 });
 
-router.afterEach(() => {
+router.afterEach(async () => {
+  if (switchingLang.value) {
+    const id = navigationId;
+    await nextTick();
+    await Promise.race([
+      pendingFetches(),
+      new Promise((resolve) => setTimeout(resolve, FADE_TIMEOUT)),
+    ]);
+    await nextTick();
+    if (id !== navigationId) return;
+  }
+
   leaving.value = false;
+  switchingLang.value = false;
 });
 </script>
 
 <template>
-  <Navbar />
+  <Navbar :switching-lang="switchingLang" />
   <main
     ref="mainEl"
     class="container flex-column"

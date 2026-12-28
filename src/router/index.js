@@ -65,7 +65,7 @@ export function setPageTitle(title) {
 
 let firstNavigation = true;
 
-router.beforeEach((to) => {
+router.beforeEach((to, from) => {
   // First visit ever: follow the browser language once, then remember it.
   // Afterwards the URL alone decides, so a shared link always opens as is.
   if (firstNavigation) {
@@ -86,6 +86,10 @@ router.beforeEach((to) => {
     }
   }
 
+  if (!from.name) setLang(to.params.lang || DEFAULT_LANGUAGE);
+});
+
+router.beforeResolve((to) => {
   setLang(to.params.lang || DEFAULT_LANGUAGE);
 });
 

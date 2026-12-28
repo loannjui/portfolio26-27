@@ -9,6 +9,8 @@ import { localePath, storeLang, useI18n } from "../../i18n/index.js";
 import { imageUrl } from "../../services/image.js";
 import SanityImage from "./SanityImage.vue";
 
+defineProps({ switchingLang: Boolean });
+
 // The logo never renders wider than the navbar slot
 const LOGO_WIDTH = 240;
 
@@ -67,17 +69,6 @@ function onSwitchLanguage(event, navigate) {
   storeLang(otherLanguage.value);
   menuOpen.value = false;
   navigate(event);
-}
-
-let restoreFocus = false;
-
-function onLinksLeave(el) {
-  restoreFocus = !!el.querySelector(".toggles a:focus-visible");
-}
-
-function onLinksEnter(el) {
-  if (restoreFocus) el.querySelector(".toggles a").focus();
-  restoreFocus = false;
 }
 
 // Desktop pointers open the menu on hover; touch and mobile keep the click
@@ -166,47 +157,40 @@ onMounted(() => {
       />
     </RouterLink>
 
-    <Transition
-      name="lang-fade"
-      mode="out-in"
-      @before-leave="onLinksLeave"
-      @enter="onLinksEnter"
-    >
-      <div :key="lang" class="links">
-        <ul>
-          <li v-for="item in nav?.items" :key="item._key">
-            <RouterLink :to="linkTo(item.slug)" class="nav-link">
-              {{ item.label }}
-              <span class="nav-arrow icon-arrow small" aria-hidden="true"></span>
-            </RouterLink>
-          </li>
-        </ul>
-        <div class="toggles">
-          <Button variant="filled" :swapped="theme === 'dark'" @click="toggleTheme">
-            {{ t("nav.dark") }}
-            <span class="icon-moon" aria-hidden="true"></span>
-
-            <template #alt
-              >{{ t("nav.light") }}
-              <span class="icon-sun" aria-hidden="true"></span>
-            </template>
-          </Button>
-          <RouterLink v-slot="{ href, navigate }" :to="switchLanguageTo" custom>
-            <Button
-              variant="stroke"
-              :href="href"
-              :swapped="lang === 'fr'"
-              :hreflang="otherLanguage"
-              :aria-label="t('nav.switchLanguage')"
-              @click="onSwitchLanguage($event, navigate)"
-            >
-              FR
-              <template #alt>EN</template>
-            </Button>
+    <div class="links" :class="{ 'is-switching': switchingLang }">
+      <ul>
+        <li v-for="item in nav?.items" :key="item._key">
+          <RouterLink :to="linkTo(item.slug)" class="nav-link">
+            {{ item.label }}
+            <span class="nav-arrow icon-arrow small" aria-hidden="true"></span>
           </RouterLink>
-        </div>
+        </li>
+      </ul>
+      <div class="toggles">
+        <Button variant="filled" :swapped="theme === 'dark'" @click="toggleTheme">
+          {{ t("nav.dark") }}
+          <span class="icon-moon" aria-hidden="true"></span>
+
+          <template #alt
+            >{{ t("nav.light") }}
+            <span class="icon-sun" aria-hidden="true"></span>
+          </template>
+        </Button>
+        <RouterLink v-slot="{ href, navigate }" :to="switchLanguageTo" custom>
+          <Button
+            variant="stroke"
+            :href="href"
+            :swapped="lang === 'fr'"
+            :hreflang="otherLanguage"
+            :aria-label="t('nav.switchLanguage')"
+            @click="onSwitchLanguage($event, navigate)"
+          >
+            FR
+            <template #alt>EN</template>
+          </Button>
+        </RouterLink>
       </div>
-    </Transition>
+    </div>
 
     <Button
       class="menu-toggle"
@@ -227,50 +211,47 @@ onMounted(() => {
       </template>
     </Button>
 
-    <Transition name="lang-fade" mode="out-in">
-      <ul
-        id="mobile-menu"
-        :key="lang"
-        :class="{ 'is-open': menuOpen }"
-        @mouseenter="onMenuEnter"
-        @mouseleave="onMenuLeave"
-      >
-        <li v-for="item in nav?.items" :key="item._key">
-          <RouterLink :to="linkTo(item.slug)" class="nav-link">
-            {{ item.label }}
-            <span class="nav-arrow icon-arrow" aria-hidden="true"></span>
-          </RouterLink>
-        </li>
-        <li class="toggles">
-          <Button
-            variant="stroke-inverted"
-            :swapped="theme === 'dark'"
-            @click="toggleTheme"
-          >
-            {{ t("nav.dark") }}
-            <span class="icon-moon" aria-hidden="true"></span>
+    <ul
+      id="mobile-menu"
+      :class="{ 'is-open': menuOpen, 'is-switching': switchingLang }"
+      @mouseenter="onMenuEnter"
+      @mouseleave="onMenuLeave"
+    >
+      <li v-for="item in nav?.items" :key="item._key">
+        <RouterLink :to="linkTo(item.slug)" class="nav-link">
+          {{ item.label }}
+          <span class="nav-arrow icon-arrow" aria-hidden="true"></span>
+        </RouterLink>
+      </li>
+      <li class="toggles">
+        <Button
+          variant="stroke-inverted"
+          :swapped="theme === 'dark'"
+          @click="toggleTheme"
+        >
+          {{ t("nav.dark") }}
+          <span class="icon-moon" aria-hidden="true"></span>
 
-            <template #alt
-              >{{ t("nav.light") }}
-              <span class="icon-sun" aria-hidden="true"></span>
-            </template>
+          <template #alt
+            >{{ t("nav.light") }}
+            <span class="icon-sun" aria-hidden="true"></span>
+          </template>
+        </Button>
+        <RouterLink v-slot="{ href, navigate }" :to="switchLanguageTo" custom>
+          <Button
+            variant="stroke"
+            :href="href"
+            :swapped="lang === 'fr'"
+            :hreflang="otherLanguage"
+            :aria-label="t('nav.switchLanguage')"
+            @click="onSwitchLanguage($event, navigate)"
+          >
+            FR
+            <template #alt>EN</template>
           </Button>
-          <RouterLink v-slot="{ href, navigate }" :to="switchLanguageTo" custom>
-            <Button
-              variant="stroke"
-              :href="href"
-              :swapped="lang === 'fr'"
-              :hreflang="otherLanguage"
-              :aria-label="t('nav.switchLanguage')"
-              @click="onSwitchLanguage($event, navigate)"
-            >
-              FR
-              <template #alt>EN</template>
-            </Button>
-          </RouterLink>
-        </li>
-      </ul>
-    </Transition>
+        </RouterLink>
+      </li>
+    </ul>
   </nav>
 
   <link v-if="darkLogoUrl" rel="preload" as="image" :href="darkLogoUrl" />
@@ -371,13 +352,14 @@ nav ul li a {
   .menu-toggle {
     transition:
       transform var(--transi-fast) var(--bezier-a),
-      visibility var(--transi-fast) var(--bezier-a);
+      visibility var(--transi-fast) var(--bezier-a),
+      opacity var(--transi-quick) var(--bezier-o);
   }
 
   .links {
     display: flex;
     gap: 2.5rem;
-    transition-delay: var(--stagger);
+    transition-delay: var(--stagger), var(--stagger), 0s;
   }
 
   .menu-toggle {
@@ -414,18 +396,13 @@ nav ul li a {
   }
 }
 
-nav .lang-fade-enter-active,
-nav .lang-fade-leave-active {
-  transition: opacity var(--transi-quick) var(--bezier-o);
-}
-
-#mobile-menu.lang-fade-leave-active {
+#mobile-menu.is-switching {
+  opacity: 0;
   transition: all var(--transi-quick) var(--bezier-o);
 }
 
-nav .lang-fade-enter-from,
-nav .lang-fade-leave-to,
-#mobile-menu.lang-fade-leave-to {
+nav .links.is-switching {
   opacity: 0;
+  pointer-events: none;
 }
 </style>
